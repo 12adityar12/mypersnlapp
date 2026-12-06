@@ -28,12 +28,19 @@ async function saveNewPin(pin){
 async function initPinGate(){
   const form=document.getElementById("authForm");
   const button=document.getElementById("authSubmit");
+  const pinInput=document.getElementById("authPin");
   const saved=localStorage.getItem(PIN_KEY);
+  let busy=false;
+  form.noValidate=true;
+  pinInput.setAttribute("autocomplete","new-password");
   pinScreen(saved?"unlock":"setup");
   const unlock=async()=>{
+    if(busy)return;
+    busy=true;
     button.disabled=true;
-    button.textContent="Please wait…";
-    const pin=document.getElementById("authPin").value.trim();
+    button.textContent="Checking…";
+    document.getElementById("authMessage").textContent="Checking your PIN…";
+    const pin=pinInput.value.trim();
     const confirm=document.getElementById("authConfirm").value.trim();
     try{
       if(!/^\d{6}$/.test(pin)){
@@ -51,7 +58,7 @@ async function initPinGate(){
       }
       const record=JSON.parse(localStorage.getItem(PIN_KEY)||"null");
       if(!record||!record.salt||!record.hash){
-        pinScreen("unlock","PIN data is unavailable on this device. Please contact support before resetting anything.");
+        pinScreen("unlock","PIN data is unavailable on this device. Your records have not been changed.");
         return;
       }
       const hash=await pinHash(pin,record.salt);
@@ -61,13 +68,18 @@ async function initPinGate(){
       }
       document.body.classList.remove("auth-locked");
     }catch(err){
-      pinScreen(saved?"unlock":"setup","Could not verify PIN. Please check your connection and try again.");
+      pinScreen(saved?"unlock":"setup","PIN check failed. Please try again.");
     }finally{
+      busy=false;
       button.disabled=false;
       button.textContent=saved?"Unlock":"Save PIN";
     }
   };
   form.addEventListener("submit",e=>{
+    e.preventDefault();
+    unlock();
+  });
+  button.addEventListener("click",e=>{
     e.preventDefault();
     unlock();
   });
