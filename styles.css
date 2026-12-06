@@ -22,3 +22,5 @@ body.auth-locked .app-shell{display:none}
 .auth-pin{width:100%;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:22px;letter-spacing:10px;text-align:center}
 .auth-message{min-height:18px;color:#b04444!important}
 .auth-card small{display:block;text-align:center;color:var(--muted);font-size:10px;line-height:1.5;margin-top:16px}
+
+.reminder-note{font-size:11px!important;background:#f4f7f4;border-radius:10px;padding:10px;color:#65746a!important}.reminder-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid var(--line)}.reminder-row b{display:block;font-size:12px}.reminder-row small{display:block;font-size:10px;color:var(--muted);margin-top:3px}.reminder-row input{width:20px;height:20px;accent-color:var(--forest)}.reminder-time-label{display:block;font-size:10px;color:var(--muted);font-weight:800;margin:0 0 6px}.reminder-time{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;margin-bottom:12px}.reminder-permission{width:100%;margin-top:10px}.reminder-status{font-size:10px!important;min-height:16px;margin-bottom:0}
