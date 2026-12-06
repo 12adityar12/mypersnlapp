@@ -93,7 +93,15 @@ assistant:["MyLife AI","Your AI companion will help you explore your own health 
 profile:["Your profile","Personalize your MyLife experience.",`<div class="sub-card"><h3>Your data</h3><p>Export a copy of your personal records before clearing browser data.</p><button class="secondary" onclick="exportData()">Export my data</button></div>`]
 };
 function go(view){document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.view===view));if(view==="home"){main.classList.remove("hidden");sub.classList.add("hidden");window.scrollTo(0,0);return}main.classList.add("hidden");sub.classList.remove("hidden");let [title,desc,body]=pages[view]||pages.home;if(view==="health")body=healthPageMarkup();sub.innerHTML=`<div class="eyebrow">MYLIFE / ${view.toUpperCase()}</div><h1>${title}</h1><p>${desc}</p>${body}<button class="secondary" onclick="go('home')">← Back to home</button>`;if(view==="routine")populateReminderControls();window.scrollTo(0,0)}
-document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));
+document.addEventListener("click",event=>{
+  const navButton=event.target.closest("[data-view]");
+  if(navButton){
+    event.preventDefault();
+    const view=navButton.dataset.view;
+    if(view)go(view);
+  }
+});
+
 $("quickAdd").onclick=()=>modal("What would you like to add?",[{id:"kind",label:"Choose a type",ph:"Health, activity, food or mood"}],v=>{let k=v.kind.toLowerCase();let t=k.includes("health")?"health":k.includes("activ")?"activity":k.includes("food")||k.includes("meal")?"nutrition":"wellness";openEntry(t)});
 $("profileBtn").onclick=()=>go("profile");$("notifBtn").onclick=()=>toast("You're all caught up");
 function addWater(){data.water=Math.min(8,data.water+1);persist();go("nutrition");toast("Water intake updated")}
