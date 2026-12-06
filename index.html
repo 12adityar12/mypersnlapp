@@ -5,7 +5,24 @@
 <meta name="theme-color" content="#f7faf7"><title>MyLife — Your everyday wellbeing</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="auth-locked">
+<div class="auth-screen" id="authScreen">
+  <form class="auth-card" id="authForm">
+    <div class="auth-mark">✦</div>
+    <div class="eyebrow">PRIVATE · DEVICE ONLY</div>
+    <h1 id="authTitle">Unlock MyLife</h1>
+    <p id="authDesc">Enter your 6-digit PIN to continue.</p>
+    <label class="auth-label" for="authPin">6-digit PIN</label>
+    <input id="authPin" class="auth-pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required>
+    <div id="authConfirmWrap" class="hidden">
+      <label class="auth-label" for="authConfirm">Confirm PIN</label>
+      <input id="authConfirm" class="auth-pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off">
+    </div>
+    <p id="authMessage" class="auth-message" aria-live="polite"></p>
+    <button class="primary" id="authSubmit" type="submit">Unlock</button>
+    <small>Your PIN and entries stay in this browser on this device. There is no email or cloud login.</small>
+  </form>
+</div>
 <div class="app-shell">
   <header class="topbar">
     <a class="brand" href="#" aria-label="MyLife home"><span class="brand-mark">✦</span><span>MyLife</span></a>
