@@ -132,16 +132,18 @@ function openEntry(type){
 }
 function healthPageMarkup(){
  const records=data.entries.filter(e=>e.type==="health").sort((a,b)=>new Date(b.date)-new Date(a.date));
- const latest=records[0];
- const weight=latest&&latest.weight?esc(latest.weight+" kg"):"Not recorded yet";
- const sleep=latest&&latest.sleep?esc(latest.sleep+" hours"):"Not recorded yet";
- const note=latest&&latest.note?esc(latest.note):"No notes yet";
+ const latestWeight=records.find(e=>e.weight!==undefined&&String(e.weight).trim()!=="");
+ const latestSleep=records.find(e=>e.sleep!==undefined&&String(e.sleep).trim()!=="");
+ const latestNote=records.find(e=>e.note!==undefined&&String(e.note).trim()!=="");
+ const weight=latestWeight?esc(String(latestWeight.weight)+" kg"):"Not recorded yet";
+ const sleep=latestSleep?esc(String(latestSleep.sleep)+" hours"):"Not recorded yet";
+ const note=latestNote?esc(String(latestNote.note)):"No notes yet";
  const history=records.length?records.map(e=>{
   const date=new Date(e.date).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
-  const details=[e.weight?esc(e.weight+" kg"):"",e.sleep?esc(e.sleep+" h sleep"):"",e.note?esc(e.note):""].filter(Boolean).join(" · ");
-  return '<div class="sub-row health-history-row"><span><b>'+date+'</b><small>'+details+'</small></span></div>';
+  const details=[e.weight!==""&&e.weight!=null?esc(e.weight+" kg"):"",e.sleep!==""&&e.sleep!=null?esc(e.sleep+" h sleep"):"",e.note?esc(e.note):""].filter(Boolean).join(" · ");
+  return '<div class="sub-row health-history-row"><span><b>'+date+'</b><small>'+(details||"Health entry")+'</small></span></div>';
  }).join(""):'<p class="empty-state">Your health history will appear here after you add your first record.</p>';
- return '<div class="sub-card"><h3>Latest measurements</h3><div class="sub-row"><span>Weight</span><b>'+weight+'</b></div><div class="sub-row"><span>Sleep</span><b>'+sleep+'</b></div><div class="sub-row"><span>Symptoms & notes</span><b>'+note+'</b></div></div><div class="sub-card"><h3>Health history</h3>'+history+'</div><div class="sub-card"><h3>Health records</h3><p>Add measurements, symptom notes and report summaries. Records are stored only on this device.</p><button class="primary" onclick="openEntry(\'health\')">＋ Add health record</button></div>';
+ return '<div class="sub-card"><h3>Latest measurements</h3><div class="sub-row"><span>Weight</span><b>'+weight+'</b></div><div class="sub-row"><span>Sleep</span><b>'+sleep+'</b></div><div class="sub-row"><span>Symptoms & notes</span><b>'+note+'</b></div></div><div class="sub-card"><h3>Health history ('+records.length+')</h3>'+history+'</div><div class="sub-card"><h3>Health records</h3><p>Add measurements, symptom notes and report summaries. Records are stored only on this device.</p><button class="primary" onclick="openEntry(\'health\')">＋ Add health record</button></div>';
 }
 
 const pages={
