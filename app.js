@@ -36,7 +36,7 @@ async function initPinGate(){
     const pin=document.getElementById("authPin").value.trim();
     const confirm=document.getElementById("authConfirm").value.trim();
     try{
-      if(!/^\\d{6}$/.test(pin)){
+      if(!/^\d{6}$/.test(pin)){
         pinScreen(saved?"unlock":"setup","Enter exactly 6 digits.");
         return;
       }
