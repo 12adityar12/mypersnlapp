@@ -1,4 +1,4 @@
-const CACHE='mylife-premium-v13';
+const CACHE='mylife-premium-v14';
 const BASE='/mypersnlapp/';
 const FILES=[BASE,BASE+'index.html',BASE+'styles.css',BASE+'app.js',BASE+'manifest.webmanifest',BASE+'icons/icon-192.png',BASE+'icons/icon-512.png'];
 self.addEventListener('install',event=>{
