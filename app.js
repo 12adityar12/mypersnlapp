@@ -1,3 +1,68 @@
+// Device-only six-digit PIN gate. Existing MyLife records remain in mylife-premium-v1.
+const PIN_KEY="mylife-device-pin-v1";
+const PIN_ITERATIONS=150000;
+function pinHash(pin,salt){
+  const enc=new TextEncoder();
+  return crypto.subtle.importKey("raw",enc.encode(pin),"PBKDF2",false,["deriveBits"])
+    .then(k=>crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(salt),iterations:PIN_ITERATIONS,hash:"SHA-256"},k,256))
+    .then(bits=>Array.from(new Uint8Array(bits)).map(x=>x.toString(16).padStart(2,"0")).join(""));
+}
+function pinScreen(mode,message=""){
+  document.body.classList.add("auth-locked");
+  const title=mode==="setup"?"Create your MyLife PIN":"Unlock MyLife";
+  const desc=mode==="setup"?"Set a 6-digit PIN to protect this app on this device.":"Enter your 6-digit PIN to continue.";
+  document.getElementById("authTitle").textContent=title;
+  document.getElementById("authDesc").textContent=desc;
+  document.getElementById("authMessage").textContent=message;
+  document.getElementById("authConfirmWrap").classList.toggle("hidden",mode!=="setup");
+  document.getElementById("authPin").value="";
+  document.getElementById("authConfirm").value="";
+  document.getElementById("authSubmit").textContent=mode==="setup"?"Save PIN":"Unlock";
+  document.getElementById("authPin").focus();
+}
+async function saveNewPin(pin){
+  const salt=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,"0")).join("");
+  const hash=await pinHash(pin,salt);
+  localStorage.setItem(PIN_KEY,JSON.stringify({salt,hash,iterations:PIN_ITERATIONS}));
+}
+async function initPinGate(){
+  const form=document.getElementById("authForm");
+  const saved=localStorage.getItem(PIN_KEY);
+  pinScreen(saved?"unlock":"setup");
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const pin=document.getElementById("authPin").value;
+    const confirm=document.getElementById("authConfirm").value;
+    if(!/^\\d{6}$/.test(pin)){pinScreen(saved?"unlock":"setup","Enter exactly 6 digits.");return}
+    if(!saved){
+      if(pin!==confirm){pinScreen("setup","PINs do not match. Try again.");return}
+      await saveNewPin(pin);
+      document.body.classList.remove("auth-locked");
+      return;
+    }
+    try{
+      const record=JSON.parse(localStorage.getItem(PIN_KEY)||"null");
+      const hash=await pinHash(pin,record.salt);
+      if(hash!==record.hash){pinScreen("unlock","Incorrect PIN. Try again.");return}
+      document.body.classList.remove("auth-locked");
+    }catch(err){pinScreen("unlock","Unable to verify PIN on this device.")}
+  };
+}
+window.lockMyLife=()=>pinScreen("unlock","MyLife is locked.");
+window.changeMyLifePin=async()=>{
+  const oldPin=prompt("Enter your current 6-digit PIN");
+  if(oldPin===null)return;
+  if(!/^\\d{6}$/.test(oldPin)){alert("Enter exactly 6 digits.");return}
+  const record=JSON.parse(localStorage.getItem(PIN_KEY)||"null");
+  if(!record||await pinHash(oldPin,record.salt)!==record.hash){alert("Current PIN is incorrect.");return}
+  const next=prompt("Enter your new 6-digit PIN");
+  if(next===null)return;
+  const confirm=prompt("Confirm your new 6-digit PIN");
+  if(!/^\\d{6}$/.test(next)||next!==confirm){alert("New PINs must match and contain exactly 6 digits.");return}
+  await saveNewPin(next);
+  alert("MyLife PIN updated on this device.");
+};
+initPinGate();
 const STORE="mylife-premium-v1";
 let data=JSON.parse(localStorage.getItem(STORE)||"null")||{habits:[{id:1,name:"Morning walk or exercise",done:true},{id:2,name:"Meditation",done:true},{id:3,name:"Healthy meals",done:false},{id:4,name:"Learning or reading",done:false},{id:5,name:"Evening reflection",done:false}],entries:[],water:5};
 const $=id=>document.getElementById(id);const main=$("appMain"),sub=$("subPage");
@@ -19,7 +84,7 @@ wellness:["Mindfulness & mood","Make space for reflection, rest and emotional aw
 growth:["Personal growth","Keep track of reading, learning and meaningful goals.",`<div class="sub-card"><h3>Learning time</h3><p>Track a small learning goal each day and build consistency.</p><button class="primary" onclick="openEntry('reflection')">＋ Add a note</button></div>`],
 insights:["Your insights","A clearer picture of your habits emerges over time.",`<div class="sub-card"><h3>Activity consistency</h3><div class="chart">${[35,55,42,72,62,85,58].map(h=>`<div class="bar" style="height:${h}%"></div>`).join("")}</div><p>Illustrative sample visualization. Real trends will use your saved entries.</p></div><div class="sub-card"><h3>Your data</h3><div class="sub-row"><span>Saved entries</span><b>${data.entries.length}</b></div><div class="sub-row"><span>Habits created</span><b>${data.habits.length}</b></div></div>`],
 assistant:["MyLife AI","Your AI companion will help you explore your own health and lifestyle data.",`<div class="sub-card"><h3>Coming in a later phase</h3><p>Ask questions about your routines, summarize your weekly progress and explore patterns. AI will only access information you choose to share.</p><p><b>Example prompts</b></p><div class="sub-row">How consistent was I this week?</div><div class="sub-row">Help me plan a balanced routine.</div><div class="sub-row">Summarize my recent activity.</div></div>`],
-profile:["Your profile","Personalize your MyLife experience.",`<div class="sub-card"><h3>Privacy first</h3><p>Your prototype entries are stored in this browser on this device. There is no account, cloud backup or AI connection yet.</p><button class="secondary" onclick="exportData()">Export my data</button></div>`]
+profile:["Your profile","Personalize your MyLife experience.",`<div class="sub-card"><h3>Privacy & device lock</h3><p>Your entries stay in this browser on this device. MyLife asks for your PIN whenever the app is reopened. There is no email or cloud login.</p><button class="primary" onclick="lockMyLife()">Lock MyLife now</button><button class="secondary" onclick="changeMyLifePin()">Change 6-digit PIN</button></div><div class="sub-card"><h3>Your data</h3><p>Export a copy of your personal records before clearing browser data.</p><button class="secondary" onclick="exportData()">Export my data</button></div>`]
 };
 function go(view){document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.view===view));if(view==="home"){main.classList.remove("hidden");sub.classList.add("hidden");window.scrollTo(0,0);return}main.classList.add("hidden");sub.classList.remove("hidden");let [title,desc,body]=pages[view]||pages.home;sub.innerHTML=`<div class="eyebrow">MYLIFE / ${view.toUpperCase()}</div><h1>${title}</h1><p>${desc}</p>${body}<button class="secondary" onclick="go('home')">← Back to home</button>`;window.scrollTo(0,0)}
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));
