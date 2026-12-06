@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7faf7"><title>MyLife — Your everyday wellbeing</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="MyLife home"><span class="brand-mark">✦</span><span>MyLife</span></a>
+    <div class="top-actions"><button class="round-icon" id="notifBtn" aria-label="Notifications">♧</button><button class="avatar" id="profileBtn" aria-label="Profile">A</button></div>
+  </header>
+  <main id="appMain">
+    <section class="hero">
+      <div class="hero-copy"><div class="eyebrow light">SUNDAY, 6 DECEMBER</div><h1>Good evening,<br><em>make it count.</em></h1><p>Small steps today. A healthier you tomorrow.</p></div>
+      <div class="hero-art" aria-hidden="true"><div class="sun"></div><div class="hill hill-back"></div><div class="hill hill-front"></div><div class="hero-leaf">✦</div></div>
+      <div class="goal-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="ring-bg"/><circle cx="50" cy="50" r="42" class="ring-value" id="goalArc"/></svg><div><strong id="goalPct">72%</strong><span>daily goal</span></div></div>
+      <div class="hero-date">◷ &nbsp; Sunday, Dec 6</div>
+    </section>
+
+    <section class="stats-strip">
+      <article><span class="stat-icon steps">⌁</span><div><strong id="stepsValue">6,420</strong><small>Steps</small></div></article>
+      <article><span class="stat-icon burn">♨</span><div><strong id="caloriesValue">328</strong><small>Active kcal</small></div></article>
+      <article><span class="stat-icon water">◉</span><div><strong id="waterValue">5/8</strong><small>Glasses</small></div></article>
+      <article><span class="stat-icon sleep">☾</span><div><strong id="sleepValue">7h 30m</strong><small>Sleep</small></div></article>
+    </section>
+
+    <section class="section-heading"><div><div class="eyebrow">YOUR SPACE</div><h2>Explore your wellbeing</h2></div><button class="plain-link" data-view="insights">See insights ↗</button></section>
+    <section class="module-grid">
+      <button class="module-card rose" data-view="health"><span class="module-icon">♡</span><strong>Health</strong><small>Records & metrics</small><span class="card-arrow">↗</span></button>
+      <button class="module-card mint" data-view="activity"><span class="module-icon">⌁</span><strong>Fitness</strong><small>Movement & workouts</small><span class="card-arrow">↗</span></button>
+      <button class="module-card peach" data-view="nutrition"><span class="module-icon">◒</span><strong>Nutrition</strong><small>Food & hydration</small><span class="card-arrow">↗</span></button>
+      <button class="module-card blue" data-view="routine"><span class="module-icon">☑</span><strong>Daily routine</strong><small>Habits & tasks</small><span class="card-arrow">↗</span></button>
+      <button class="module-card lilac" data-view="wellness"><span class="module-icon">❋</span><strong>Mindfulness</strong><small>Mood & meditation</small><span class="card-arrow">↗</span></button>
+      <button class="module-card aqua" data-view="growth"><span class="module-icon">↗</span><strong>Personal growth</strong><small>Goals & learning</small><span class="card-arrow">↗</span></button>
+    </section>
+
+    <section class="section-heading"><div><div class="eyebrow">A LITTLE EVERY DAY</div><h2>Today's routine</h2></div><span class="counter" id="habitCount">2 of 5 done</span></section>
+    <section class="routine-card"><div class="routine-top"><div><strong>Build your rhythm</strong><p>Progress comes from showing up.</p></div><span class="routine-spark">✦</span></div><div class="routine-list" id="habitList"></div><button class="add-habit" id="addHabit">＋ Add a habit</button></section>
+
+    <section class="ai-banner" data-view="assistant"><div class="ai-orb">✧</div><div><span class="eyebrow light">YOUR PERSONAL COMPANION</span><h2>Meet MyLife AI</h2><p>Reflect, explore your patterns and plan healthier days.</p></div><span class="banner-arrow">→</span></section>
+  </main>
+
+  <section id="subPage" class="subpage hidden"></section>
+  <nav class="bottom-nav">
+    <button class="nav active" data-view="home"><span>⌂</span>Home</button>
+    <button class="nav" data-view="insights"><span>▥</span>Insights</button>
+    <button class="nav add-main" id="quickAdd" aria-label="Add entry">＋</button>
+    <button class="nav" data-view="assistant"><span>✧</span>MyLife AI</button>
+    <button class="nav" data-view="profile"><span>○</span>Me</button>
+  </nav>
+</div>
+<div class="overlay hidden" id="overlay"><div class="sheet"><div class="sheet-head"><div><span class="eyebrow">MYLIFE JOURNAL</span><h2 id="sheetTitle">Add an entry</h2></div><button class="close" id="closeSheet">×</button></div><form id="entryForm"><div id="fields"></div><button class="primary" type="submit">Save entry</button></form></div></div>
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body></html>
