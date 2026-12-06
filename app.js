@@ -16,34 +16,48 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",
 function toast(s){let t=$("toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2000)}
 $("habitList").addEventListener("change",e=>{let h=data.habits.find(x=>x.id===+e.target.dataset.id);if(h){h.done=e.target.checked;persist()}});
 function modal(title,fields,cb){
- $("sheetTitle").textContent=title;
- $("fields").innerHTML=fields.map(f=>'<div class="field"><label for="'+f.id+'">'+f.label+'</label>'+(f.area?'<textarea id="'+f.id+'" rows="3" placeholder="'+(f.ph||"")+'"></textarea>':'<input id="'+f.id+'" type="'+(f.type||"text")+'" placeholder="'+(f.ph||"")+'" '+(f.step?'step="'+f.step+'"':"")+' '+(f.type==="number"?'min="0" inputmode="decimal"':"")+'></div>').join("")+'<p id="entryError" class="auth-message" role="alert"></p>';
- $("overlay").classList.remove("hidden");
- $("entryForm").onsubmit=e=>{
-  e.preventDefault();
-  const button=$("entryForm").querySelector('button[type="submit"]');
-  const values={};
-  for(const f of fields){const el=$(f.id);values[f.id]=el?el.value.trim():""}
-  if(!fields.some(f=>values[f.id]!== "")){
-   $("entryError").textContent="Please enter at least one value before saving.";
-   return;
-  }
-  for(const f of fields){if(f.type==="number"&&values[f.id]!==""&&(!Number.isFinite(Number(values[f.id]))||Number(values[f.id])<0)){
-   $("entryError").textContent="Please enter a valid non-negative number for "+f.label+".";
-   $(f.id).focus();return;
-  }}
-  if(button)button.disabled=true;
-  try{
-   cb(values);
-   $("overlay").classList.add("hidden");
-   $("entryError").textContent="";
-  }catch(err){
-   console.error("MyLife save failed",err);
-   $("entryError").textContent="Could not save this entry. Please try again.";
-   if(button)button.disabled=false;
-  }
- };
-}$("closeSheet").onclick=()=>$("overlay").classList.add("hidden");$("overlay").onclick=e=>{if(e.target===$("overlay"))$("overlay").classList.add("hidden")};
+  $("sheetTitle").textContent=title;
+  $("fields").innerHTML=fields.map(f=>{
+    const label='<label for="'+f.id+'">'+f.label+'</label>';
+    const control=f.area
+      ? '<textarea id="'+f.id+'" rows="3" placeholder="'+(f.ph||"")+'"></textarea>'
+      : '<input id="'+f.id+'" type="'+(f.type||"text")+'" placeholder="'+(f.ph||"")+'" '+(f.step?'step="'+f.step+'"':"")+' '+(f.type==="number"?'min="0" inputmode="decimal"':"")+'>';
+    return '<div class="field">'+label+control+'</div>';
+  }).join("")+'<p id="entryError" class="auth-message" role="alert"></p>';
+  $("overlay").classList.remove("hidden");
+  $("entryForm").onsubmit=e=>{
+    e.preventDefault();
+    const button=$("entryForm").querySelector('button[type="submit"]');
+    const values={};
+    for(const f of fields){
+      const el=$(f.id);
+      values[f.id]=el?el.value.trim():"";
+    }
+    if(!fields.some(f=>values[f.id]!=="")){
+      $("entryError").textContent="Please enter at least one value before saving.";
+      return;
+    }
+    for(const f of fields){
+      if(f.type==="number"&&values[f.id]!==""&&(!Number.isFinite(Number(values[f.id]))||Number(values[f.id])<0)){
+        $("entryError").textContent="Please enter a valid non-negative number for "+f.label+".";
+        $(f.id).focus();
+        return;
+      }
+    }
+    if(button)button.disabled=true;
+    try{
+      cb(values);
+      $("overlay").classList.add("hidden");
+      $("entryError").textContent="";
+    }catch(err){
+      console.error("MyLife save failed",err);
+      $("entryError").textContent="Could not save this entry. Please try again.";
+      if(button)button.disabled=false;
+    }
+  };
+}
+$("closeSheet").onclick=()=>$("overlay").classList.add("hidden");
+$("overlay").onclick=e=>{if(e.target===$("overlay"))$("overlay").classList.add("hidden")};
 $("addHabit").onclick=()=>modal("Create a habit",[{id:"name",label:"Habit name",ph:"e.g. Stretch for 10 minutes"}],v=>{if(v.name){data.habits.push({id:Date.now(),name:v.name,done:false});persist();toast("Habit added")}});
 function openEntry(type){
  const cfg={
