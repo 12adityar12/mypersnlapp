@@ -24,3 +24,7 @@ This is a polished interactive web prototype, not yet a native Android APK. The 
 - `app.js` — interactions and local data
 - `manifest.webmanifest` — PWA metadata
 - `sw.js` — offline cache
+
+
+## PWA installability update
+This version includes 192×192 and 512×512 PNG app icons in `icons/`, plus an updated manifest and service worker cache. Upload/replace all files and the `icons` folder in the GitHub repository. Then wait for GitHub Pages to redeploy, reload the site in Chrome, and try Install again.
