@@ -27,26 +27,50 @@ async function saveNewPin(pin){
 }
 async function initPinGate(){
   const form=document.getElementById("authForm");
+  const button=document.getElementById("authSubmit");
   const saved=localStorage.getItem(PIN_KEY);
   pinScreen(saved?"unlock":"setup");
-  form.onsubmit=async e=>{
-    e.preventDefault();
-    const pin=document.getElementById("authPin").value;
-    const confirm=document.getElementById("authConfirm").value;
-    if(!/^\d{6}$/.test(pin)){pinScreen(saved?"unlock":"setup","Enter exactly 6 digits.");return}
-    if(!saved){
-      if(pin!==confirm){pinScreen("setup","PINs do not match. Try again.");return}
-      await saveNewPin(pin);
-      document.body.classList.remove("auth-locked");
-      return;
-    }
+  const unlock=async()=>{
+    button.disabled=true;
+    button.textContent="Please wait…";
+    const pin=document.getElementById("authPin").value.trim();
+    const confirm=document.getElementById("authConfirm").value.trim();
     try{
+      if(!/^\\d{6}$/.test(pin)){
+        pinScreen(saved?"unlock":"setup","Enter exactly 6 digits.");
+        return;
+      }
+      if(!saved){
+        if(pin!==confirm){
+          pinScreen("setup","PINs do not match. Try again.");
+          return;
+        }
+        await saveNewPin(pin);
+        document.body.classList.remove("auth-locked");
+        return;
+      }
       const record=JSON.parse(localStorage.getItem(PIN_KEY)||"null");
+      if(!record||!record.salt||!record.hash){
+        pinScreen("unlock","PIN data is unavailable on this device. Please contact support before resetting anything.");
+        return;
+      }
       const hash=await pinHash(pin,record.salt);
-      if(hash!==record.hash){pinScreen("unlock","Incorrect PIN. Try again.");return}
+      if(hash!==record.hash){
+        pinScreen("unlock","Incorrect PIN. Try again.");
+        return;
+      }
       document.body.classList.remove("auth-locked");
-    }catch(err){pinScreen("unlock","Unable to verify PIN on this device.")}
+    }catch(err){
+      pinScreen(saved?"unlock":"setup","Could not verify PIN. Please check your connection and try again.");
+    }finally{
+      button.disabled=false;
+      button.textContent=saved?"Unlock":"Save PIN";
+    }
   };
+  form.addEventListener("submit",e=>{
+    e.preventDefault();
+    unlock();
+  });
 }
 window.lockMyLife=()=>pinScreen("unlock","MyLife is locked.");
 window.changeMyLifePin=async()=>{
