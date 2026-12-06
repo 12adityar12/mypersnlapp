@@ -28,3 +28,7 @@ This is a polished interactive web prototype, not yet a native Android APK. The 
 
 ## PWA installability update
 This version includes 192×192 and 512×512 PNG app icons in `icons/`, plus an updated manifest and service worker cache. Upload/replace all files and the `icons` folder in the GitHub repository. Then wait for GitHub Pages to redeploy, reload the site in Chrome, and try Install again.
+
+
+## GitHub Pages subpath configuration
+This build sets the manifest `id`, `start_url`, `scope`, and icon URLs explicitly to `/mypersnlapp/` for the published repository URL `https://12adityar12.github.io/mypersnlapp/`. It also increments the service-worker cache version. If you use a different repository name, update these paths accordingly.
