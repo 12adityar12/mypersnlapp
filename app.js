@@ -80,10 +80,56 @@ function render(){let n=data.habits.filter(x=>x.done).length,p=data.habits.lengt
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function toast(s){let t=$("toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2000)}
 $("habitList").addEventListener("change",e=>{let h=data.habits.find(x=>x.id===+e.target.dataset.id);if(h){h.done=e.target.checked;persist()}});
-function modal(title,fields,cb){$("sheetTitle").textContent=title;$("fields").innerHTML=fields.map(f=>`<div class="field"><label>${f.label}</label>${f.area?`<textarea id="${f.id}" rows="3" placeholder="${f.ph||""}"></textarea>`:`<input id="${f.id}" type="${f.type||"text"}" placeholder="${f.ph||""}" ${f.step?`step="${f.step}"`:""}>`}</div>`).join("");$("overlay").classList.remove("hidden");$("entryForm").onsubmit=e=>{e.preventDefault();let v={};fields.forEach(f=>v[f.id]=$(f.id).value.trim());cb(v);$("overlay").classList.add("hidden")}}
-$("closeSheet").onclick=()=>$("overlay").classList.add("hidden");$("overlay").onclick=e=>{if(e.target===$("overlay"))$("overlay").classList.add("hidden")};
+function modal(title,fields,cb){
+ $("sheetTitle").textContent=title;
+ $("fields").innerHTML=fields.map(f=>'<div class="field"><label for="'+f.id+'">'+f.label+'</label>'+(f.area?'<textarea id="'+f.id+'" rows="3" placeholder="'+(f.ph||"")+'"></textarea>':'<input id="'+f.id+'" type="'+(f.type||"text")+'" placeholder="'+(f.ph||"")+'" '+(f.step?'step="'+f.step+'"':"")+' '+(f.type==="number"?'min="0" inputmode="decimal"':"")+'></div>').join("")+'<p id="entryError" class="auth-message" role="alert"></p>';
+ $("overlay").classList.remove("hidden");
+ $("entryForm").onsubmit=e=>{
+  e.preventDefault();
+  const button=$("entryForm").querySelector('button[type="submit"]');
+  const values={};
+  for(const f of fields){const el=$(f.id);values[f.id]=el?el.value.trim():""}
+  if(!fields.some(f=>values[f.id]!== "")){
+   $("entryError").textContent="Please enter at least one value before saving.";
+   return;
+  }
+  for(const f of fields){if(f.type==="number"&&values[f.id]!==""&&(!Number.isFinite(Number(values[f.id]))||Number(values[f.id])<0)){
+   $("entryError").textContent="Please enter a valid non-negative number for "+f.label+".";
+   $(f.id).focus();return;
+  }}
+  if(button)button.disabled=true;
+  try{
+   cb(values);
+   $("overlay").classList.add("hidden");
+   $("entryError").textContent="";
+  }catch(err){
+   console.error("MyLife save failed",err);
+   $("entryError").textContent="Could not save this entry. Please try again.";
+   if(button)button.disabled=false;
+  }
+ };
+}$("closeSheet").onclick=()=>$("overlay").classList.add("hidden");$("overlay").onclick=e=>{if(e.target===$("overlay"))$("overlay").classList.add("hidden")};
 $("addHabit").onclick=()=>modal("Create a habit",[{id:"name",label:"Habit name",ph:"e.g. Stretch for 10 minutes"}],v=>{if(v.name){data.habits.push({id:Date.now(),name:v.name,done:false});persist();toast("Habit added")}});
-function openEntry(type){let cfg={health:["Health record",[{id:"weight",label:"Weight (kg)",type:"number",step:"0.1"},{id:"sleep",label:"Sleep (hours)",type:"number",step:"0.1"},{id:"note",label:"Symptoms or notes",area:true}]],activity:["Activity log",[{id:"steps",label:"Steps",type:"number"},{id:"name",label:"Activity",ph:"Walking, yoga, workout"},{id:"duration",label:"Duration (minutes)",type:"number"}]],nutrition:["Food diary",[{id:"meal",label:"Meal",ph:"Breakfast, lunch, dinner"},{id:"food",label:"What did you eat?",area:true},{id:"notes",label:"Notes"}]],wellness:["Mood check-in",[{id:"mood",label:"How are you feeling?",ph:"Calm, happy, tired..."},{id:"note",label:"Anything on your mind?",area:true}]],reflection:["Daily reflection",[{id:"note",label:"What went well today?",area:true}]]};let [title,fields]=cfg[type];modal(title,fields,v=>{data.entries.push({type,date:new Date().toISOString(),...v});persist();if(type==="health"&&!sub.classList.contains("hidden"))go("health");toast("Saved to this device")})}
+function openEntry(type){
+ const cfg={
+  health:["Health record",[{id:"weight",label:"Weight (kg)",type:"number",step:"0.1"},{id:"sleep",label:"Sleep (hours)",type:"number",step:"0.1"},{id:"note",label:"Symptoms or notes",area:true}]],
+  activity:["Activity log",[{id:"steps",label:"Steps",type:"number"},{id:"name",label:"Activity",ph:"Walking, yoga, workout"},{id:"duration",label:"Duration (minutes)",type:"number"}]],
+  nutrition:["Food diary",[{id:"meal",label:"Meal",ph:"Breakfast, lunch, dinner"},{id:"food",label:"What did you eat?",area:true},{id:"notes",label:"Notes"}]],
+  wellness:["Mood check-in",[{id:"mood",label:"How are you feeling?",ph:"Calm, happy, tired..."},{id:"note",label:"Anything on your mind?",area:true}]],
+  reflection:["Daily reflection",[{id:"note",label:"What went well today?",area:true}]]
+ };
+ const selected=cfg[type];
+ if(!selected){toast("This entry type is not available.");return}
+ const [title,fields]=selected;
+ modal(title,fields,v=>{
+  const entry={id:Date.now(),type,date:new Date().toISOString(),...v};
+  data.entries.push(entry);
+  localStorage.setItem(STORE,JSON.stringify(data));
+  render();
+  if(type==="health"&&!sub.classList.contains("hidden"))go("health");
+  toast("Saved to this device");
+ });
+}
 function healthPageMarkup(){
  const records=data.entries.filter(e=>e.type==="health").sort((a,b)=>new Date(b.date)-new Date(a.date));
  const latest=records[0];
