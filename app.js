@@ -75,6 +75,7 @@ const STORE="mylife-premium-v1";
 let data=JSON.parse(localStorage.getItem(STORE)||"null")||{habits:[{id:1,name:"Morning walk or exercise",done:true},{id:2,name:"Meditation",done:true},{id:3,name:"Healthy meals",done:false},{id:4,name:"Learning or reading",done:false},{id:5,name:"Evening reflection",done:false}],entries:[],water:5};
 const $=id=>document.getElementById(id);const main=$("appMain"),sub=$("subPage");
 function persist(){localStorage.setItem(STORE,JSON.stringify(data));render()}
+function updateDashboardDate(){const now=new Date(),hour=now.getHours(),greeting=hour<12?"Good morning":hour<18?"Good afternoon":"Good evening";const eyebrow=$("todayEyebrow"),date=$("todayDate"),title=$("greetingTitle");if(eyebrow)eyebrow.textContent=now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}).toUpperCase();if(date)date.textContent=now.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});if(title)title.innerHTML=greeting+",<br><em>make it count.</em>"}
 function render(){let n=data.habits.filter(x=>x.done).length,p=data.habits.length?Math.round(n/data.habits.length*100):0;$("habitCount").textContent=`${n} of ${p?data.habits.length:0} done`;$("goalPct").textContent=p+"%";$("goalArc").style.strokeDashoffset=264-(264*p/100);$("habitList").innerHTML=data.habits.map(h=>`<label class="habit-row ${h.done?"done":""}"><input type="checkbox" data-id="${h.id}" ${h.done?"checked":""}><span>${esc(h.name)}</span></label>`).join("");$("waterValue").textContent=`${data.water}/8`}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function toast(s){let t=$("toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2000)}
@@ -101,6 +102,7 @@ $("profileBtn").onclick=()=>go("profile");$("notifBtn").onclick=()=>toast("You'r
 function addWater(){data.water=Math.min(8,data.water+1);persist();go("nutrition");toast("Water intake updated")}
 function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="mylife-data.json";a.click();URL.revokeObjectURL(url)}
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+updateDashboardDate();
 render();
 checkMyLifeReminders();
 setInterval(checkMyLifeReminders,20000);
