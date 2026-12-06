@@ -5,8 +5,8 @@
   "start_url": "/mypersnlapp/",
   "scope": "/mypersnlapp/",
   "display": "standalone",
-  "background_color": "#f6f8f5",
-  "theme_color": "#164c3b",
+  "background_color": "#f5f6f8",
+  "theme_color": "#f5f6f8",
   "description": "A personal health and lifestyle companion.",
   "icons": [
     {
