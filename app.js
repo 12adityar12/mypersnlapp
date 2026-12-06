@@ -11,7 +11,17 @@ let data=JSON.parse(localStorage.getItem(STORE)||"null")||{habits:[{id:1,name:"M
 const $=id=>document.getElementById(id);const main=$("appMain"),sub=$("subPage");
 function persist(){localStorage.setItem(STORE,JSON.stringify(data));render()}
 function updateDashboardDate(){const now=new Date(),hour=now.getHours(),greeting=hour<12?"Good morning":hour<18?"Good afternoon":"Good evening";const eyebrow=$("todayEyebrow"),date=$("todayDate"),title=$("greetingTitle");if(eyebrow)eyebrow.textContent=now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}).toUpperCase();if(date)date.textContent=now.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});if(title)title.innerHTML=greeting+",<br><em>make it count.</em>"}
-function render(){let n=data.habits.filter(x=>x.done).length,p=data.habits.length?Math.round(n/data.habits.length*100):0;$("habitCount").textContent=`${n} of ${p?data.habits.length:0} done`;$("goalPct").textContent=p+"%";$("goalArc").style.strokeDashoffset=264-(264*p/100);$("habitList").innerHTML=data.habits.map(h=>`<label class="habit-row ${h.done?"done":""}"><input type="checkbox" data-id="${h.id}" ${h.done?"checked":""}><span>${esc(h.name)}</span></label>`).join("");$("waterValue").textContent=`${data.water}/8`}
+function updateDashboardMetrics(){
+ const today=new Date().toLocaleDateString();
+ const todays=data.entries.filter(e=>new Date(e.date).toLocaleDateString()===today);
+ const steps=todays.filter(e=>e.type==='activity').reduce((s,e)=>s+(Number(e.steps)||0),0);
+ const calories=todays.filter(e=>e.type==='activity').reduce((s,e)=>s+(Number(e.calories)||0),0);
+ const sleeps=todays.filter(e=>e.type==='health'&&e.sleep!==''&&e.sleep!=null);
+ const sleep=sleeps.length?sleeps[sleeps.length-1].sleep:null;
+ $('stepsValue').textContent=steps.toLocaleString(); $('caloriesValue').textContent=calories.toLocaleString();
+ $('waterValue').textContent=(Number(data.water)||0)+'/8'; $('sleepValue').textContent=sleep===null?'—':Number(sleep)+'h';
+}
+function render(){let n=data.habits.filter(x=>x.done).length,p=data.habits.length?Math.round(n/data.habits.length*100):0;$('habitCount').textContent=n+' of '+data.habits.length+' done';$('goalPct').textContent=p+'%';$('goalArc').style.strokeDashoffset=264-(264*p/100);$('habitList').innerHTML=data.habits.map(h=>'<label class="habit-row '+(h.done?'done':'')+'"><input type="checkbox" data-id="'+h.id+'" '+(h.done?'checked':'')+'><span>'+esc(h.name)+'</span></label>').join('');updateDashboardMetrics()}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function toast(s){let t=$("toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2000)}
 $("habitList").addEventListener("change",e=>{let h=data.habits.find(x=>x.id===+e.target.dataset.id);if(h){h.done=e.target.checked;persist()}});
@@ -62,7 +72,7 @@ $("addHabit").onclick=()=>modal("Create a habit",[{id:"name",label:"Habit name",
 function openEntry(type){
  const cfg={
   health:["Health record",[{id:"weight",label:"Weight (kg)",type:"number",step:"0.1"},{id:"sleep",label:"Sleep (hours)",type:"number",step:"0.1"},{id:"note",label:"Symptoms or notes",area:true}]],
-  activity:["Activity log",[{id:"steps",label:"Steps",type:"number"},{id:"name",label:"Activity",ph:"Walking, yoga, workout"},{id:"duration",label:"Duration (minutes)",type:"number"}]],
+  activity:["Activity log",[{id:"steps",label:"Steps",type:"number"},{id:"calories",label:"Active calories (kcal)",type:"number"},{id:"name",label:"Activity",ph:"Walking, yoga, workout"},{id:"duration",label:"Duration (minutes)",type:"number"}]],
   nutrition:["Food diary",[{id:"meal",label:"Meal",ph:"Breakfast, lunch, dinner"},{id:"food",label:"What did you eat?",area:true},{id:"notes",label:"Notes"}]],
   wellness:["Mood check-in",[{id:"mood",label:"How are you feeling?",ph:"Calm, happy, tired..."},{id:"note",label:"Anything on your mind?",area:true}]],
   reflection:["Daily reflection",[{id:"note",label:"What went well today?",area:true}]]
@@ -117,7 +127,11 @@ document.addEventListener("click",event=>{
 });
 
 $("quickAdd").onclick=()=>modal("What would you like to add?",[{id:"kind",label:"Choose a type",ph:"Health, activity, food or mood"}],v=>{let k=v.kind.toLowerCase();let t=k.includes("health")?"health":k.includes("activ")?"activity":k.includes("food")||k.includes("meal")?"nutrition":"wellness";openEntry(t)});
-$("profileBtn").onclick=()=>go("profile");$("notifBtn").onclick=()=>toast("You're all caught up");
+$("profileBtn").onclick=()=>go("profile");
+$('stepsValue').closest('article').addEventListener('click',()=>openEntry('activity'));
+$('caloriesValue').closest('article').addEventListener('click',()=>openEntry('activity'));
+$('waterValue').closest('article').addEventListener('click',()=>addWater());
+$('sleepValue').closest('article').addEventListener('click',()=>openEntry('health'));$("notifBtn").onclick=()=>toast("You're all caught up");
 function addWater(){data.water=Math.min(8,data.water+1);persist();go("nutrition");toast("Water intake updated")}
 function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="mylife-data.json";a.click();URL.revokeObjectURL(url)}
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
