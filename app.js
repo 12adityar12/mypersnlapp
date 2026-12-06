@@ -33,7 +33,7 @@ async function initPinGate(){
     e.preventDefault();
     const pin=document.getElementById("authPin").value;
     const confirm=document.getElementById("authConfirm").value;
-    if(!/^\\d{6}$/.test(pin)){pinScreen(saved?"unlock":"setup","Enter exactly 6 digits.");return}
+    if(!/^\d{6}$/.test(pin)){pinScreen(saved?"unlock":"setup","Enter exactly 6 digits.");return}
     if(!saved){
       if(pin!==confirm){pinScreen("setup","PINs do not match. Try again.");return}
       await saveNewPin(pin);
@@ -52,13 +52,13 @@ window.lockMyLife=()=>pinScreen("unlock","MyLife is locked.");
 window.changeMyLifePin=async()=>{
   const oldPin=prompt("Enter your current 6-digit PIN");
   if(oldPin===null)return;
-  if(!/^\\d{6}$/.test(oldPin)){alert("Enter exactly 6 digits.");return}
+  if(!/^\d{6}$/.test(oldPin)){alert("Enter exactly 6 digits.");return}
   const record=JSON.parse(localStorage.getItem(PIN_KEY)||"null");
   if(!record||await pinHash(oldPin,record.salt)!==record.hash){alert("Current PIN is incorrect.");return}
   const next=prompt("Enter your new 6-digit PIN");
   if(next===null)return;
   const confirm=prompt("Confirm your new 6-digit PIN");
-  if(!/^\\d{6}$/.test(next)||next!==confirm){alert("New PINs must match and contain exactly 6 digits.");return}
+  if(!/^\d{6}$/.test(next)||next!==confirm){alert("New PINs must match and contain exactly 6 digits.");return}
   await saveNewPin(next);
   alert("MyLife PIN updated on this device.");
 };
